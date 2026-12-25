@@ -19,8 +19,7 @@ app.get("/users", async (req: Request, res: Response) => {
     });
     return res.json(users);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -40,8 +39,7 @@ app.get("/users/:id", async (req: Request, res: Response) => {
     }
     return res.json(user);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -56,8 +54,7 @@ app.post("/users", async (req: Request, res: Response) => {
     });
     return res.json(user);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -75,8 +72,7 @@ app.put("/users/:id", async (req: Request, res: Response) => {
     });
     return res.json(user);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -91,8 +87,7 @@ app.delete("/users/:id", async (req: Request, res: Response) => {
     });
     return res.json(user);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -114,8 +109,7 @@ app.get("/posts/:id", async (req: Request, res: Response) => {
     }
     return res.json(post);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -132,8 +126,7 @@ app.post("/posts", async (req: Request, res: Response) => {
     });
     return res.json(post);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -153,8 +146,7 @@ app.put("/posts/:id", async (req: Request, res: Response) => {
     });
     return res.json(post);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
@@ -169,14 +161,26 @@ app.delete("/posts/:id", async (req: Request, res: Response) => {
     });
     return res.json(post);
   } catch (e) {
-    const code = handlePrismaError(e);
-    return res.status(code).json(e);
+    return sendPrismaError(res, e);
   }
 });
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}!`);
 });
+
+const errorMessages: Record<number, string> = {
+  400: "Bad request",
+  404: "Not found",
+  500: "Internal server error",
+};
+
+// Log the details on the server and return only a generic message to the client.
+const sendPrismaError = (res: Response, e: unknown) => {
+  console.error(e);
+  const code = handlePrismaError(e);
+  return res.status(code).json({ message: errorMessages[code] });
+};
 
 const handlePrismaError = (e: any) => {
   switch (e.code) {
@@ -187,7 +191,6 @@ const handlePrismaError = (e: any) => {
     case "P2025":
       return 404;
     default:
-      console.log(e);
       return 500;
   }
 };
